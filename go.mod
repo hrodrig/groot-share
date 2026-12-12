@@ -19,7 +19,7 @@ require (
 	github.com/aws/smithy-go v1.28.11
 	golang.org/x/crypto v0.61.0
 	golang.org/x/net v0.65.0
-	modernc.org/sqlite v1.62.0
+	modernc.org/sqlite v1.64.0
 )
 
 require (
