@@ -116,7 +116,7 @@ func (s *Store) StageWithID(_ context.Context, id string, r io.Reader, key strin
 	}
 	key = sanitizeKey(key)
 	stage := filepath.Join(s.StagingDir(), id+".partial")
-	f, err := os.OpenFile(stage, os.O_CREATE|os.O_WRONLY|os.O_EXCL, 0o640)
+	f, err := os.OpenFile(stage, os.O_CREATE|os.O_WRONLY|os.O_EXCL, 0o640) // #nosec G304,G302 -- staging path under data dir; 0640 matches operator umask expectations
 	if err != nil {
 		return Staged{}, fmt.Errorf("staging: %w", err)
 	}

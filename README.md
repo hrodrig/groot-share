@@ -5,8 +5,8 @@
 **📦** _Web and API door for groot `.tar.gz` archives when a VPS exists_
 
 [![Release](https://img.shields.io/github/v/release/hrodrig/groot-share?display_name=tag&label=release&logo=github)](https://github.com/hrodrig/groot-share/releases)
-[![Version](https://img.shields.io/badge/version-0.9.1-blue)](https://github.com/hrodrig/groot-share/releases)
-[![Go](https://img.shields.io/badge/Go-1.27.4-00ADD8?logo=go)](https://go.dev/)
+[![Version](https://img.shields.io/badge/version-0.9.2-blue)](https://github.com/hrodrig/groot-share/releases)
+[![Go](https://img.shields.io/badge/Go-1.27.5-00ADD8?logo=go)](https://go.dev/)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 [![CI](https://github.com/hrodrig/groot-share/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/hrodrig/groot-share/actions/workflows/ci.yml)
 [![gghstats clones](https://gghstats.hermesrodriguez.com/api/v1/badge/hrodrig/groot-share?metric=clones)](https://gghstats.hermesrodriguez.com/hrodrig/groot-share)
@@ -113,7 +113,7 @@ Details and open questions: [docs/GFS-CONSENSUS.md](docs/GFS-CONSENSUS.md). **Wh
 - Cluster archives via shared S3 prefix (`source=s3`) on **vps-s3**
 - SFTP inbox watcher (`GFS_SFTP_INBOX`) for groot `upload.sftp` — Captures pill **SFTP** (`source=sftp`)
 - Audit log (upload / download / delete / user actions; no secrets in rows)
-- Per-user pin strip on Captures (quick access; `archive_pins` cascades on user delete)
+- Per-user pin strip on Captures (quick access; `archive_pins` FK-cascades on user delete; `share_links` created by the user are deleted in `RemoveUser`)
 - Captures inventory summary: count, bytes on disk, distinct cluster slugs, in-transit count, storage topology
 - Captures facet bar: cluster chips with counts, search (filename substring), time-window chips (`24h` / `7d` / `30d` / all); state in URL query params
 - Responsive archive list: sortable table on desktop, card layout at ≤ 719px with Download as a primary button per card

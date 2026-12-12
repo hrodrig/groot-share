@@ -25,7 +25,7 @@ func (srv *Web) footerHTML() template.HTML {
 		return ""
 	}
 	if text := config.DisplayFooter(srv.Cfg.Footer); text != "" {
-		return template.HTML(`<footer class="app-foot"><p>` + template.HTMLEscapeString(text) + `</p></footer>`)
+		return template.HTML(`<footer class="app-foot"><p>` + template.HTMLEscapeString(text) + `</p></footer>`) // #nosec G203 -- text is HTML-escaped
 	}
 	return tmpl.AppFootHTML(srv.Version)
 }

@@ -244,7 +244,7 @@ func (b FilterURLBuilder) With(key, value string) template.URL {
 	} else {
 		q.Set(key, value)
 	}
-	return template.URL(q.Encode())
+	return template.URL(q.Encode()) // #nosec G203 -- url.Values.Encode produces a safe query string
 }
 
 // Without returns the base with key removed.

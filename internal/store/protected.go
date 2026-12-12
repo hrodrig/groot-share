@@ -21,19 +21,9 @@ func (s *Store) ProtectedArchiveIDs(ctx context.Context, now time.Time) (map[str
 	if err != nil {
 		return nil, fmt.Errorf("protected pins: %w", err)
 	}
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			rows.Close()
-			return nil, fmt.Errorf("protected pins scan: %w", err)
-		}
-		prot[id] = struct{}{}
+	if err := scanArchiveIDs(rows, prot); err != nil {
+		return nil, fmt.Errorf("protected pins: %w", err)
 	}
-	if err := rows.Err(); err != nil {
-		rows.Close()
-		return nil, fmt.Errorf("protected pins rows: %w", err)
-	}
-	rows.Close()
 
 	rows, err = s.db.QueryContext(ctx, `
 		SELECT DISTINCT archive_id FROM share_links
@@ -43,19 +33,29 @@ func (s *Store) ProtectedArchiveIDs(ctx context.Context, now time.Time) (map[str
 	if err != nil {
 		return nil, fmt.Errorf("protected shares: %w", err)
 	}
+	if err := scanArchiveIDs(rows, prot); err != nil {
+		return nil, fmt.Errorf("protected shares: %w", err)
+	}
+
+	return prot, nil
+}
+
+func scanArchiveIDs(rows interface {
+	Next() bool
+	Scan(dest ...any) error
+	Err() error
+	Close() error
+}, out map[string]struct{}) error {
+	defer func() { _ = rows.Close() }() // #nosec G104 -- close error is not actionable after scan/err handling
 	for rows.Next() {
 		var id string
 		if err := rows.Scan(&id); err != nil {
-			rows.Close()
-			return nil, fmt.Errorf("protected shares scan: %w", err)
+			return fmt.Errorf("scan: %w", err)
 		}
-		prot[id] = struct{}{}
+		out[id] = struct{}{}
 	}
 	if err := rows.Err(); err != nil {
-		rows.Close()
-		return nil, fmt.Errorf("protected shares rows: %w", err)
+		return fmt.Errorf("rows: %w", err)
 	}
-	rows.Close()
-
-	return prot, nil
+	return nil
 }

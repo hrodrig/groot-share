@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.2] — 2026-12-12
+
+### Security
+
+- **Multipart upload gzip magic (#87):** `POST /v1/archives` rejects multipart file parts that do not start with `0x1f 0x8b` (same gate as raw bodies).
+- **Go 1.27.4 → 1.27.5** in `go.mod` and the **Dockerfile** builder (`golang:1.27.5-alpine`, digest-pinned). Picks up the **2026-12-08** stdlib security fixes (**CVE-2026-97053**, **CVE-2026-97044**, **CVE-2026-97050**, **CVE-2026-97049**, **CVE-2026-97048**, **CVE-2026-97047**). README Go badge synced to **1.27.5**. Already published binaries do not pick this up until they are rebuilt.
+- **`golang.org/x/net` floor `v0.65.0`:** `go.mod` replace + `make check-x-net-pin` (CI lint job).
+- **Scanner gates:** `make security` and the Security workflow run pinned **gosec**, **staticcheck**, and **gitleaks** in addition to govulncheck, gocyclo, and Grype (image digest-pinned).
+- **CI supply-chain:** pin GitHub Actions by SHA; Dependabot for gomod / github-actions / docker; patch coverage gate (≥80%) via `tools/coverpatch`.
+- **Dependencies:** `golang.org/x/crypto` **v0.58.1 tip → v0.61.0**; AWS SDK v2 modules refreshed with the tidy after the `x/net` floor.
+
+### Fixed
+
+- **`RemoveUser` with share links (#88):** delete `share_links` for `created_by` in the same transaction so hard-delete is not blocked by FK 787; pins still cascade via FK.
+
+### Documentation
+
+- **SPEC / SECURITY (#89):** document share `use_count` lenient DB path, vps-s3 5s list cache TTL, multipart gzip gate, and user-delete share cleanup.
+
 ## [0.9.1] — 2026-11-21
 
 ### Changed
@@ -400,7 +419,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Packaging scaffold mirrored from groot-trigger (Make, Docker, GoReleaser, CI)
 - Stub `cmd/gfs` (`version` only; HTTP is Phase 2)
 
-[Unreleased]: https://github.com/hrodrig/groot-share/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/hrodrig/groot-share/compare/v0.9.2...HEAD
+[0.9.2]: https://github.com/hrodrig/groot-share/compare/v0.9.1...v0.9.2
 [0.9.1]: https://github.com/hrodrig/groot-share/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/hrodrig/groot-share/compare/v0.8.2...v0.9.0
 [0.8.2]: https://github.com/hrodrig/groot-share/compare/v0.8.1...v0.8.2

@@ -118,11 +118,11 @@ func (c *Core) computeBadge(a store.Archive) (CompletenessBadge, bool) {
 	if err != nil {
 		return CompletenessBadge{}, false
 	}
-	f, err := os.Open(p)
+	f, err := os.Open(p) // #nosec G304 -- path is Store.BlobPath for a cataloged archive id
 	if err != nil {
 		return CompletenessBadge{}, false
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }() // #nosec G104 -- close error is not actionable after peek
 	total, success, failed, ok := PeekManifest(f)
 	if !ok {
 		return CompletenessBadge{}, false

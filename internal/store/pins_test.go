@@ -188,9 +188,9 @@ func TestPinsCascadeOnUserDelete(t *testing.T) {
 	if pins, _ := st.ListPins(ctx, carol.ID, 0); len(pins) != 1 {
 		t.Fatalf("carol must have 1 pin pre-delete, got %d", len(pins))
 	}
-	// Direct DELETE exercises the FK ON DELETE CASCADE contract; we do not
-	// have a HardDeleteUser helper and that is intentional — user deletion
-	// in the app is soft (`active = 0`), so this test uses raw SQL.
+	// Direct DELETE exercises the FK ON DELETE CASCADE contract for pins.
+	// App hard-delete goes through RemoveUser (after deactivate); that path
+	// also clears share_links (#88). This test isolates the pin FK only.
 	if _, err := st.db.ExecContext(ctx, `DELETE FROM users WHERE id = ?`, carol.ID); err != nil {
 		t.Fatal(err)
 	}
