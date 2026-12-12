@@ -137,7 +137,7 @@ func sortClusterCounts(cs []ClusterCount) {
 // (kept here so future readers see what is and is not pushed down). It
 // is not called at runtime.
 //
-//nolint:unused
+//lint:ignore U1000 documentation-only stub for SQL pushdown coverage
 func filterableColumns() {
 	_ = sql.ErrNoRows
 	_ = errors.New

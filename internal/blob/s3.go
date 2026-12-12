@@ -98,9 +98,9 @@ func (c *S3) Put(ctx context.Context, key string, r io.Reader) error {
 	// 32 GiB GFS_MAX_UPLOAD_BYTES cap. Direct s3.Client.PutObject caps at
 	// 5 GB single-part. Callers always pass a seekable *os.File (staging),
 	// so Upload streams in parts from disk and never buffers the body in RAM.
-	//nolint:staticcheck // SA1019: deliberate — multi-GB multipart upload (I-3 reviewed, kept).
+	//lint:ignore SA1019 deliberate — multi-GB multipart upload (I-3 reviewed, kept).
 	up := manager.NewUploader(c.api)
-	//nolint:staticcheck // SA1019: see NewUploader note above.
+	//lint:ignore SA1019 see NewUploader note above.
 	if _, err := up.Upload(ctx, input); err != nil {
 		return fmt.Errorf("put object: %w", err)
 	}

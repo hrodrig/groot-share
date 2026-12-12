@@ -1,0 +1,12 @@
+title = "groot-share"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Archive key fixtures in store filter tests are not live credentials"
+paths = ['''internal/store/filter_test\.go''']
+
+[[allowlists]]
+description = "Documented placeholder bootstrap password in .env.example"
+paths = ['''\.env\.example''']

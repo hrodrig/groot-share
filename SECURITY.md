@@ -111,6 +111,15 @@ settings revoke). Residual: the store mutation may already have applied when
 the audit insert fails; wrapping both in one SQLite transaction is a future
 hardening step.
 
+## Tooling gates
+
+`make security` and the GitHub Actions **Security** workflow run **govulncheck**,
+**gocyclo**, **Grype**, **gosec**, **staticcheck**, and **gitleaks**. Failures
+block `make release-check`. Dependabot watches Go modules, GitHub Actions, and
+Docker bases. Container bases and the Grype image are pinned by digest. CI also
+enforces the `golang.org/x/net` floor (`make check-x-net-pin`) and a patch
+coverage gate (≥80% on changed coverable Go lines).
+
 ## Supported versions
 
 | Version | Supported |

@@ -18,8 +18,12 @@
 !.dockerignore
 !.goreleaser.yaml
 !.golangci.yml
+!.gitleaks.toml
 !go.mod
 !go.sum
+
+!tools/
+!tools/**
 
 !.github/
 !.github/**

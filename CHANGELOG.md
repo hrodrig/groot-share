@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **Go 1.27.4 → 1.27.5** in `go.mod` and the **Dockerfile** builder (`golang:1.27.5-alpine`, digest-pinned). Picks up the **2026-12-08** stdlib security fixes (**CVE-2026-97053**, **CVE-2026-97044**, **CVE-2026-97050**, **CVE-2026-97049**, **CVE-2026-97048**, **CVE-2026-97047**). README Go badge synced to **1.27.5**. Already published binaries do not pick this up until they are rebuilt.
+- **`golang.org/x/net` floor `v0.65.0`:** `go.mod` replace + `make check-x-net-pin` (CI lint job).
+- **Scanner gates:** `make security` and the Security workflow run pinned **gosec**, **staticcheck**, and **gitleaks** in addition to govulncheck, gocyclo, and Grype (image digest-pinned).
+- **CI supply-chain:** pin GitHub Actions by SHA; Dependabot for gomod / github-actions / docker; patch coverage gate (≥80%) via `tools/coverpatch`.
+- **Dependencies:** `golang.org/x/crypto` **v0.58.1 tip → v0.61.0**; AWS SDK v2 modules refreshed with the tidy after the `x/net` floor.
+
 ## [0.9.1] — 2026-11-21
 
 ### Changed

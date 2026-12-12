@@ -103,11 +103,11 @@ func (c *Core) ingestSFTPPath(ctx context.Context, path string, size int64) erro
 	if c.Cfg.MaxUploadBytes > 0 && size > c.Cfg.MaxUploadBytes {
 		return fmt.Errorf("file exceeds GFS_MAX_UPLOAD_BYTES")
 	}
-	f, err := os.Open(path)
+	f, err := os.Open(path) // #nosec G304 -- path is under the SFTP inbox watched by this process
 	if err != nil {
 		return err
 	}
-	defer func() { _ = f.Close() }()
+	defer func() { _ = f.Close() }() // #nosec G104 -- close error is not actionable after ingest
 	key := store.SanitizeArchiveKey(filepath.Base(path))
 	a, err := c.IngestWithSource(ctx, f, key, "sftp", 0)
 	if err != nil {
