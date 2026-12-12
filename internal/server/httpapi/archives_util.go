@@ -78,9 +78,21 @@ func (r readCloser) Close() error {
 	return nil
 }
 
-// errNotGzip is returned when a raw (non-multipart) upload body does not
-// start with the gzip magic bytes. Callers map it to HTTP 400.
+// errNotGzip is returned when an upload body (raw or multipart file part)
+// does not start with the gzip magic bytes. Callers map it to HTTP 400.
 var errNotGzip = errors.New("body is not gzip")
+
+func requireGzipMagic(br *bufio.Reader) error {
+	magic, err := br.Peek(2)
+	if err != nil {
+		// Empty/short body: still not a valid gzip archive.
+		return errNotGzip
+	}
+	if magic[0] != 0x1f || magic[1] != 0x8b {
+		return errNotGzip
+	}
+	return nil
+}
 
 func uploadReader(r *http.Request) (io.ReadCloser, string, error) {
 	ct := r.Header.Get("Content-Type")
@@ -97,13 +109,8 @@ func uploadReader(r *http.Request) (io.ReadCloser, string, error) {
 		key = "archive.tar.gz"
 	}
 	br := bufio.NewReader(r.Body)
-	magic, err := br.Peek(2)
-	if err != nil {
-		// Empty/short body: still not a valid gzip archive.
-		return nil, "", errNotGzip
-	}
-	if magic[0] != 0x1f || magic[1] != 0x8b {
-		return nil, "", errNotGzip
+	if err := requireGzipMagic(br); err != nil {
+		return nil, "", err
 	}
 	return readCloser{Reader: br, c: r.Body}, key, nil
 }
@@ -120,7 +127,12 @@ func firstFilePart(mr *multipart.Reader) (io.ReadCloser, string, error) {
 			if key == "" {
 				key = "archive.tar.gz"
 			}
-			return p, key, nil
+			br := bufio.NewReader(p)
+			if err := requireGzipMagic(br); err != nil {
+				_ = p.Close()
+				return nil, "", err
+			}
+			return readCloser{Reader: br, c: p}, key, nil
 		}
 		_, _ = io.Copy(io.Discard, io.LimitReader(p, 1<<20))
 		_ = p.Close()
