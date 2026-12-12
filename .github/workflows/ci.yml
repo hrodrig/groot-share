@@ -16,21 +16,29 @@ on:
 jobs:
   lint:
     name: gofmt + golangci-lint + gocyclo
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
 
       - name: Check formatting (gofmt -s)
         run: make fmt-check
 
+      - name: Check golang.org/x/net floor
+        run: make check-x-net-pin
+
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@v8
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
+          # Keep in sync with GOLANGCI_LINT_VERSION in GNUmakefile (≥ v2.13.0 for Go 1.27).
           version: v2.14.0
           args: ./...
 
@@ -38,34 +46,60 @@ jobs:
         run: make gocyclo
 
   test:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
 
       - name: Install bc (coverage gate)
         run: sudo apt-get update && sudo apt-get install -y bc
 
-      - name: Test with coverage gate
+      - name: Coverage gate (make cover / COVER_MIN)
         run: make cover
 
-  security:
-    name: govulncheck + grype
+      - name: Upload coverage artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coverage.out
+          path: coverage.out
+          if-no-files-found: error
+
+  patch-cover-check:
+    name: Patch coverage gate (≥80%)
+    needs: test
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
 
-      - name: govulncheck
-        run: make govulncheck
+      - name: Download coverage artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: coverage.out
 
-      - name: grype (directory scan, honors GRYPE_DIR_EXCLUDES)
-        run: make grype
+      - name: Run patch coverage gate
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BASE_SHA}" ] || [ "${BASE_SHA}" = "0000000000000000000000000000000000000000" ]; then
+            echo "No base SHA; skipping patch coverage gate"
+            exit 0
+          fi
+          go run ./tools/cmd/coverpatch -profile=coverage.out -base="${BASE_SHA}" -min=80

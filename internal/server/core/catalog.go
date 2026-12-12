@@ -131,11 +131,11 @@ func (c *Core) copyOrTransit(ctx context.Context, st store.Staged, s3key, source
 }
 
 func (c *Core) putFile(ctx context.Context, key, path string) error {
-	f, err := os.Open(path)
+	f, err := os.Open(path) // #nosec G304 -- staging path produced by Store under the data directory
 	if err != nil {
 		return fmt.Errorf("open staging: %w", err)
 	}
-	defer func() { _ = f.Close() }()
+	defer func() { _ = f.Close() }() // #nosec G104 -- close error is not actionable after Put
 	return c.Blobs.Put(ctx, key, f)
 }
 
@@ -284,7 +284,7 @@ func (c *Core) OpenDownload(ctx context.Context, id string) (io.ReadCloser, stor
 	if err != nil {
 		return nil, store.Archive{}, err
 	}
-	f, err := os.Open(p)
+	f, err := os.Open(p) // #nosec G304 -- path is Store.BlobPath for a cataloged archive id
 	if err != nil {
 		return nil, store.Archive{}, store.ErrNotFound
 	}

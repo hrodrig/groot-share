@@ -82,9 +82,10 @@ func (s *Store) ListAuditFiltered(ctx context.Context, f AuditFilter, limit, off
 	}
 	where, args := auditWhere(f)
 	args = append(args, limit, offset)
+	// where is built only from fixed SQL fragments + bound placeholders in auditWhere.
 	q := `
 		SELECT id, actor, actor_id, action, object_id, object_key, remote_ip, created_at
-		FROM audit` + where + ` ORDER BY id DESC`
+		FROM audit` + where + ` ORDER BY id DESC` // #nosec G202 -- where is static SQL from auditWhere, values are bound
 	if !noLimit {
 		q += ` LIMIT ? OFFSET ?`
 	}

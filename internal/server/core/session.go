@@ -40,7 +40,8 @@ func (c *Core) ActorFromRequest(r *http.Request) *Actor {
 }
 
 func (c *Core) SetSessionCookie(w http.ResponseWriter, value string, maxAge int) {
-	http.SetCookie(w, &http.Cookie{
+	// Secure follows GFS_COOKIE_SECURE (operator sets true behind TLS).
+	http.SetCookie(w, &http.Cookie{ // #nosec G124 -- HttpOnly+SameSite set; Secure is config-gated for TLS terminators
 		Name:     SessionCookie,
 		Value:    value,
 		Path:     "/",

@@ -960,11 +960,13 @@ const ThemeToggleScript = `<script>(function(){var b=document.getElementById('th
 
 const ThemeToggleHTML = `<button type="button" class="theme-toggle btn btn-quiet btn-sm" id="theme-toggle" aria-label="Switch to dark mode"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg><svg class="icon-sun is-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>`
 
-const PasswordToggleScript = `<script>(function(){var i=document.getElementById('login-password');var b=document.getElementById('pw-toggle');if(!i||!b)return;var showIcon=b.querySelector('.icon-show');var hideIcon=b.querySelector('.icon-hide');b.addEventListener('click',function(){var vis=i.type==='password';i.type=vis?'text':'password';b.setAttribute('aria-label',vis?'Hide password':'Show password');if(showIcon)showIcon.classList.toggle('is-hidden',vis);if(hideIcon)hideIcon.classList.toggle('is-hidden',!vis);});})();</script>`
+// PasswordToggleScript is UI JS for the login form (element ids, not a secret).
+const PasswordToggleScript = `<script>(function(){var i=document.getElementById('login-password');var b=document.getElementById('pw-toggle');if(!i||!b)return;var showIcon=b.querySelector('.icon-show');var hideIcon=b.querySelector('.icon-hide');b.addEventListener('click',function(){var vis=i.type==='password';i.type=vis?'text':'password';b.setAttribute('aria-label',vis?'Hide password':'Show password');if(showIcon)showIcon.classList.toggle('is-hidden',vis);if(hideIcon)hideIcon.classList.toggle('is-hidden',!vis);});})();</script>` // #nosec G101 -- DOM id login-password, not a credential
 
 func FaviconHeadHTML(version string) template.HTML {
 	v := template.HTMLEscapeString(DisplayVersion(version))
-	return template.HTML(
+	// Escaped version query only; static asset paths are fixed.
+	return template.HTML( // #nosec G203 -- v is HTML-escaped; markup is a fixed favicon head block
 		`<meta name="theme-color" content="#f79009">` +
 			`<link rel="icon" type="image/x-icon" href="/static/favicon.ico?v=` + v + `">` +
 			`<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=` + v + `">` +
@@ -977,7 +979,7 @@ func FaviconHeadHTML(version string) template.HTML {
 
 func AppFootHTML(version string) template.HTML {
 	v := DisplayVersion(version)
-	return template.HTML(
+	return template.HTML( // #nosec G203 -- version is HTML-escaped; links are fixed github.com URLs
 		`<footer class="app-foot"><p>gfs v` + template.HTMLEscapeString(v) +
 			` · <a href="https://github.com/hrodrig/groot" rel="noopener noreferrer">groot</a>` +
 			` · <a href="https://github.com/hrodrig/groot-share" rel="noopener noreferrer">groot-share</a></p></footer>`,
