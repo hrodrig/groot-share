@@ -49,15 +49,15 @@ checksum:
   name_template: checksums.txt
 
 # Cosign keyless signing (GitHub Actions OIDC). Requires id-token: write in release.yml.
+# Cosign v3+: use --bundle (sigstore JSON); --output-signature/--output-certificate are deprecated.
 signs:
   - cmd: cosign
     env:
-      - COSIGN_EXPERIMENTAL=1
-    certificate: "${artifact}.pem"
+      - COSIGN_YES=true
+    signature: "${artifact}.sigstore.json"
     args:
       - sign-blob
-      - "--output-signature=${signature}"
-      - "--output-certificate=${certificate}"
+      - "--bundle=${signature}"
       - "${artifact}"
       - --yes
     artifacts: checksum
@@ -108,8 +108,6 @@ dockers_v2:
 
 docker_signs:
   - cmd: cosign
-    env:
-      - COSIGN_EXPERIMENTAL=1
     args:
       - sign
       - "${artifact}@${digest}"
