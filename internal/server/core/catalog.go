@@ -284,7 +284,7 @@ func (c *Core) OpenDownload(ctx context.Context, id string) (io.ReadCloser, stor
 	if err != nil {
 		return nil, store.Archive{}, err
 	}
-	f, err := os.Open(p) // #nosec G304 -- path is Store.BlobPath for a catalogued archive id
+	f, err := os.Open(p) // #nosec G304 -- path is Store.BlobPath for a cataloged archive id
 	if err != nil {
 		return nil, store.Archive{}, store.ErrNotFound
 	}

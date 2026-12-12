@@ -118,7 +118,7 @@ func (c *Core) computeBadge(a store.Archive) (CompletenessBadge, bool) {
 	if err != nil {
 		return CompletenessBadge{}, false
 	}
-	f, err := os.Open(p) // #nosec G304 -- path is Store.BlobPath for a catalogued archive id
+	f, err := os.Open(p) // #nosec G304 -- path is Store.BlobPath for a cataloged archive id
 	if err != nil {
 		return CompletenessBadge{}, false
 	}

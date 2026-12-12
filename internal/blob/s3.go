@@ -99,9 +99,9 @@ func (c *S3) Put(ctx context.Context, key string, r io.Reader) error {
 	// 5 GB single-part. Callers always pass a seekable *os.File (staging),
 	// so Upload streams in parts from disk and never buffers the body in RAM.
 	//lint:ignore SA1019 deliberate — multi-GB multipart upload (I-3 reviewed, kept).
-	up := manager.NewUploader(c.api)
+	up := manager.NewUploader(c.api) //nolint:staticcheck // SA1019: manager.Uploader still the supported path until transfermanager migration.
 	//lint:ignore SA1019 see NewUploader note above.
-	if _, err := up.Upload(ctx, input); err != nil {
+	if _, err := up.Upload(ctx, input); err != nil { //nolint:staticcheck // SA1019: see NewUploader note above.
 		return fmt.Errorf("put object: %w", err)
 	}
 	return nil
