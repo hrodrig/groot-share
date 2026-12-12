@@ -315,7 +315,9 @@ func (s *Store) UpdateUser(ctx context.Context, id int64, role auth.Role, active
 }
 
 // RemoveUser deletes a user and their sessions/keys. Archives keep the files;
-// uploaded_by is cleared. Refuses the last active admin.
+// uploaded_by is cleared. Share links created by the user are deleted in this
+// transaction (share_links.created_by has no ON DELETE CASCADE). Pins cascade
+// via archive_pins.user_id FK. Refuses the last active admin.
 func (s *Store) RemoveUser(ctx context.Context, id int64) error {
 	u, err := s.UserByID(ctx, id)
 	if err != nil {
@@ -334,6 +336,9 @@ func (s *Store) RemoveUser(ctx context.Context, id int64) error {
 	}
 	if _, err := tx.ExecContext(ctx, `DELETE FROM api_keys WHERE user_id = ?`, id); err != nil {
 		return fmt.Errorf("delete api keys: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM share_links WHERE created_by = ?`, id); err != nil {
+		return fmt.Errorf("delete share links: %w", err)
 	}
 	if _, err := tx.ExecContext(ctx, `UPDATE archives SET uploaded_by = NULL WHERE uploaded_by = ?`, id); err != nil {
 		return fmt.Errorf("clear archive actor: %w", err)

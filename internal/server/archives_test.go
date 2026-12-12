@@ -96,7 +96,7 @@ func TestUploadMultipart(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := io.WriteString(fw, "part-bytes"); err != nil {
+	if _, err := fw.Write(gzipBytes(t, []byte("part-bytes"))); err != nil {
 		t.Fatal(err)
 	}
 	_ = mw.Close()
@@ -120,7 +120,7 @@ func TestUploadBrowserFormRedirect(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := io.WriteString(fw, "part-bytes"); err != nil {
+	if _, err := fw.Write(gzipBytes(t, []byte("part-bytes"))); err != nil {
 		t.Fatal(err)
 	}
 	_ = mw.Close()
@@ -184,7 +184,7 @@ func TestUploadDuplicateBrowserForm(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := io.WriteString(fw, "same-part"); err != nil {
+		if _, err := fw.Write(gzipBytes(t, []byte("same-part"))); err != nil {
 			t.Fatal(err)
 		}
 		_ = mw.Close()
@@ -217,7 +217,7 @@ func TestUploadDuplicateMultipartJSON(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := io.WriteString(fw, "same-content"); err != nil {
+		if _, err := fw.Write(gzipBytes(t, []byte("same-content"))); err != nil {
 			t.Fatal(err)
 		}
 		_ = mw.Close()
@@ -339,6 +339,33 @@ func TestUploadRejectsNonGzipBody(t *testing.T) {
 		s.Handler().ServeHTTP(rr, req)
 		if rr.Code != http.StatusBadRequest {
 			t.Fatalf("non-gzip body %q: want 400, got %d (%s)", body, rr.Code, rr.Body.String())
+		}
+	}
+}
+
+func TestUploadRejectsNonGzipMultipart(t *testing.T) {
+	// #87: multipart file parts must get the same gzip magic gate as raw bodies.
+	s, _ := identServer(t)
+	ck := loginCookie(t, s)
+	for _, payload := range []string{"not-a-gzip", "PK\x03\x04zip-bytes", ""} {
+		var buf bytes.Buffer
+		mw := multipart.NewWriter(&buf)
+		fw, err := mw.CreateFormFile("file", "job.tar.gz")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := io.WriteString(fw, payload); err != nil {
+			t.Fatal(err)
+		}
+		_ = mw.Close()
+		req := httptest.NewRequest(http.MethodPost, "/v1/archives", &buf)
+		req.Header.Set("Content-Type", mw.FormDataContentType())
+		req.Header.Set("Accept", "application/json")
+		req.AddCookie(ck)
+		rr := httptest.NewRecorder()
+		s.Handler().ServeHTTP(rr, req)
+		if rr.Code != http.StatusBadRequest {
+			t.Fatalf("multipart non-gzip %q: want 400, got %d (%s)", payload, rr.Code, rr.Body.String())
 		}
 	}
 }

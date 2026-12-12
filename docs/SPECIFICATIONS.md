@@ -93,6 +93,7 @@ Upload auth: `Authorization: Bearer <api_key>` or `X-API-Key` (trigger-style). D
 `POST /v1/archives`:
 
 - `Content-Type: application/gzip` or `application/octet-stream` (raw body) or `multipart/form-data` field `file`
+- **Gzip magic:** the raw body **and** the first multipart file part must start with bytes `0x1f 0x8b`; otherwise **400** (same gate for browser form and API upload).
 - Max size configurable (default high enough for several GB; stream to staging, **do not** buffer whole archive in RAM)
 - On VPS + S3: write staging, copy to bucket, delete staging; if copy fails → `201` with `storage: transit` + retry (do not `5xx` the laptop)
 - On VPS only: write home dir, `201` with `storage: local`
@@ -101,7 +102,7 @@ Upload auth: `Authorization: Bearer <api_key>` or `X-API-Key` (trigger-style). D
 **SFTP inbox (optional):** when `GFS_SFTP_INBOX` is an absolute directory, gfs polls it (`GFS_SFTP_POLL`, default 30s) and ingests stable `*.tar.gz` files (size unchanged across two polls). Success or SHA-256 duplicate → delete the inbox file. Audit `action=upload`, `actor=sftp`, `uploaded_by` empty. gfs does **not** run an SFTP server. Unset inbox → watcher off.
 
 List JSON (shape): `{ "items": [ { "id", "key", "size", "etag_or_sha256", "created_at", "source": "http"|"s3"|"sftp" } ] }`  
-In VPS + S3, `source=s3` includes objects groot wrote that gfs never saw over HTTP. `source=sftp` is a gfs inbox ingest (object key `{prefix}sftp/{yyyy}/{mm}/{dd}/{id}.tar.gz`).
+In VPS + S3, `source=s3` includes objects groot wrote that gfs never saw over HTTP. `source=sftp` is a gfs inbox ingest (object key `{prefix}sftp/{yyyy}/{mm}/{dd}/{id}.tar.gz`). On **vps-s3**, the bucket listing is memoized for **5 seconds** (`ListCacheTTL`); mutations through gfs invalidate the cache. External S3 writes/deletes may lag Captures / `GET /v1/archives` by up to that TTL.
 
 Captures page (`GET /`, session required) renders, in order: inventory summary
 strip (count, bytes on disk, distinct cluster slugs from the filename,
@@ -305,6 +306,8 @@ Copy patterns from [`groot-trigger`](https://github.com/hrodrig/groot-trigger), 
 - Token: high entropy (32 random bytes, hex); store SHA-256 hash only (same spirit as api_key). Raw token shown once in the create response.
 - `expires_at` / `expires_in` are mutually exclusive; exactly one is required. `max_uses` defaults to `0` (unlimited); `1` is one-shot.
 - Download path **proxies through gfs** (local or GetObject) — do not hand third parties a presigned S3 URL (audit + revocation).
+- **Use count:** `IncrementShareUse` runs atomically before streaming. Exhausted / revoked / expired / unknown → fail closed (**410** / **404**). A **transient DB error** on the increment is logged and the bytes are still served (availability over counter integrity for that request).
+- Hard-delete of a user (`RemoveUser`, after deactivate) deletes that user's `share_links` in the same transaction; `archive_pins` cascade via FK.
 - Team “copy download link” (`/v1/archives/{id}/file`, session required) stays separate from external share URLs.
 - `share_download` audit actor is the literal `share` (public); the raw token is never logged or stored.
 

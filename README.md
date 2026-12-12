@@ -113,7 +113,7 @@ Details and open questions: [docs/GFS-CONSENSUS.md](docs/GFS-CONSENSUS.md). **Wh
 - Cluster archives via shared S3 prefix (`source=s3`) on **vps-s3**
 - SFTP inbox watcher (`GFS_SFTP_INBOX`) for groot `upload.sftp` — Captures pill **SFTP** (`source=sftp`)
 - Audit log (upload / download / delete / user actions; no secrets in rows)
-- Per-user pin strip on Captures (quick access; `archive_pins` cascades on user delete)
+- Per-user pin strip on Captures (quick access; `archive_pins` FK-cascades on user delete; `share_links` created by the user are deleted in `RemoveUser`)
 - Captures inventory summary: count, bytes on disk, distinct cluster slugs, in-transit count, storage topology
 - Captures facet bar: cluster chips with counts, search (filename substring), time-window chips (`24h` / `7d` / `30d` / all); state in URL query params
 - Responsive archive list: sortable table on desktop, card layout at ≤ 719px with Download as a primary button per card
