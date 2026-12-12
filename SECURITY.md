@@ -111,6 +111,21 @@ settings revoke). Residual: the store mutation may already have applied when
 the audit insert fails; wrapping both in one SQLite transaction is a future
 hardening step.
 
+### Share download use_count (lenient on DB hiccup)
+
+Public `GET /s/{token}` fail-closes on exhausted, revoked, expired, or unknown
+links. If the atomic `use_count` bump fails for another database error after
+the link already passed the active check, gfs logs a warning and **still
+streams** the archive. Prefer not breaking a legitimate download when SQLite
+is momentarily unavailable; the counter may under-count that one request.
+
+### vps-s3 list cache
+
+On topology `vps-s3`, Captures and `GET /v1/archives` memoize the bucket listing
+for **5 seconds**. Ingest/delete/retry through gfs invalidate the cache.
+Objects appearing or disappearing only via direct S3 API access may take up to
+that TTL to show in gfs.
+
 ## Tooling gates
 
 `make security` and the GitHub Actions **Security** workflow run **govulncheck**,
