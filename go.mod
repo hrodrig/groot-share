@@ -16,7 +16,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/credentials v1.21.8
 	github.com/aws/aws-sdk-go-v2/feature/s3/manager v1.23.35
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.117.1
-	github.com/aws/smithy-go v1.28.11
+	github.com/aws/smithy-go v1.31.2
 	golang.org/x/crypto v0.61.0
 	golang.org/x/net v0.65.0
 	modernc.org/sqlite v1.62.0
